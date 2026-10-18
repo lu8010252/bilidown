@@ -8,3 +8,4 @@ download/
 build/
 .VSCodeCounter/
 .claude/
+!windows/ffmpeg.exe

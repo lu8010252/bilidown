@@ -44,17 +44,15 @@ jobs:
           go-version-file: server/go.mod
           cache-dependency-path: server/go.sum
 
-      # ffmpeg 取自上游 iuroc/bilidown 发布包里的精简版（约 11 MB，只含合并音视频所需功能），
-      # 不用完整版（约 100 MB）。固定版本并校验 SHA256，防止下载内容被替换。
-      # 下载后放进 server/ffmpeg，构建时用 go:embed 打进 bilidown.exe，所以发布包里只有一个 exe。
-      - name: Download ffmpeg (from upstream release)
+      # ffmpeg 精简版（约 11 MB，只含合并音视频所需功能）已放在仓库 windows/ffmpeg.exe，
+      # 不再依赖上游发布包。构建前校验 SHA256，防止文件被误改。
+      # 复制到 server/ffmpeg 后，构建时用 go:embed 打进 bilidown.exe，所以发布包里只有一个 exe。
+      - name: Prepare ffmpeg
         env:
-          UPSTREAM_TAG: v2.1.1
           FFMPEG_SHA256: b8033a449be3b0b6235b2bbef0837adf79ea3545a78300f81ba21510d231494d
         run: |
-          curl -fL --retry 3 -o upstream.zip "https://github.com/iuroc/bilidown/releases/download/${UPSTREAM_TAG}/bilidown_Windows_x86_64.zip"
           mkdir -p server/ffmpeg
-          unzip -j upstream.zip 'bin/ffmpeg.exe' -d server/ffmpeg
+          cp windows/ffmpeg.exe server/ffmpeg/ffmpeg.exe
           echo "${FFMPEG_SHA256}  server/ffmpeg/ffmpeg.exe" | sha256sum -c -
 
       - name: Build bilidown.exe
